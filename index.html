@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A question for you</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;overflow:hidden;background:linear-gradient(160deg,#ffe3ec,#ffc2d4);color:#4a0d25;font:18px/1.5 system-ui,sans-serif}
+.big{font-size:5rem;line-height:1.2}
+h1{font-size:clamp(1.8rem,8vw,3rem);margin:8px 0 24px}
+button,a.btn{display:inline-block;font:inherit;font-weight:700;border:0;border-radius:99px;padding:14px 30px;margin:8px;cursor:pointer;text-decoration:none;background:#fff;color:#4a0d25}
+#yes,a.btn{background:#d81b60;color:#fff}
+#no{transition:left .2s,top .2s}
+.pick.on{outline:3px solid #d81b60}
+.h{position:fixed;top:-40px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+</style>
+</head>
+<body>
+<main id="ask">
+<div class="big" id="face">🥺</div>
+<h1 id="q">Will you go out with me?</h1>
+<p id="tease">Choose wisely.</p>
+<button id="yes">Yes 💖</button>
+<button id="no">No</button>
+</main>
+<main id="done" hidden>
+<div class="big">🥰</div>
+<h1>I knew you'd say yes!</h1>
+<p>Now pick our date:</p>
+<div>
+<button class="pick">Food 🍗</button>
+<button class="pick">Ice cream 🍦</button>
+<button class="pick">Beach walk 🌊</button>
+</div>
+<a class="btn" id="send">Send me your yes on WhatsApp</a>
+</main>
+<script>
+const $=id=>document.getElementById(id),no=$('no'),yes=$('yes');
+const name=new URLSearchParams(location.search).get('name');
+if(name)$('q').textContent=`${name.slice(0,30)}, will you go out with me?`;
+
+const lines=['Ah ah, where you going?','Your finger slipped, abi?','Think about it small.','The button is shy.','Yes is looking very nice today.','Even the button don tire.','Okay, No has changed its mind.'];
+let n=0,last=0,won=false;
+function dodge(e){
+e.preventDefault();
+if(n>=lines.length){if(e.type==='click')win();return}
+if(Date.now()-last<350)return;
+last=Date.now();
+$('tease').textContent=lines[n++];
+$('face').textContent=['😳','😢','😭'][n%3];
+yes.style.fontSize=1+n*.15+'rem';
+if(n===lines.length){no.removeAttribute('style');no.textContent='Yes 😌';no.style.background='#d81b60';no.style.color='#fff';return}
+no.style.position='fixed';no.style.margin='0';no.style.zIndex=2;
+const w=no.offsetWidth,h=no.offsetHeight;
+no.style.left=12+Math.random()*(innerWidth-w-24)+'px';
+no.style.top=12+Math.random()*(innerHeight-h-24)+'px';
+}
+['pointerenter','pointerdown','click'].forEach(t=>no.addEventListener(t,dodge));
+
+function send(date){$('send').href='https://wa.me/237621505997?text='+encodeURIComponent('Yes, I will go out with you 💖'+(date?' Our date: '+date:''))}
+function win(){
+if(won)return;won=true;
+$('ask').hidden=true;$('done').hidden=false;send();
+for(let i=0;i<60;i++){const s=document.createElement('span');s.className='h';s.textContent=['💖','💕','🌹'][i%3];
+s.style.left=Math.random()*100+'vw';s.style.animationDuration=2+Math.random()*3+'s';s.style.animationDelay=Math.random()*2+'s';
+s.onanimationend=()=>s.remove();document.body.append(s)}
+}
+yes.onclick=win;
+document.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{document.querySelectorAll('.pick').forEach(p=>p.classList.toggle('on',p===b));send(b.textContent)});
+</script>
+</body>
+</html>
